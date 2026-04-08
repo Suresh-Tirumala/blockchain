@@ -369,6 +369,20 @@
 			font-weight: 600;
 		}
 
+		.alert-box {
+			margin-bottom: 1.25rem;
+			border-radius: 12px;
+			padding: 0.9rem 1rem;
+			font-size: 0.9rem;
+			font-weight: 600;
+		}
+
+		.alert-error {
+			background: rgba(225, 29, 72, 0.12);
+			border: 1px solid rgba(225, 29, 72, 0.35);
+			color: #fecdd3;
+		}
+
 		@keyframes fadeUpIn {
 			0% { opacity: 0; transform: translateY(20px) scale(0.98); }
 			100% { opacity: 1; transform: translateY(0) scale(1); }
@@ -437,12 +451,16 @@
 					<form role="form" method="POST">
 						{% csrf_token %}
 
+						{% if error %}
+						<div class="alert-box alert-error">{{ error }}</div>
+						{% endif %}
+
 						<div class="fg">
 							<label class="flabel" for="lf-user">Username</label>
 							<div class="input-wrap">
 								<svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
 								<input id="lf-user" class="finput" type="text" name="username"
-									placeholder="Enter your username" required autocomplete="username">
+									placeholder="Enter your username" value="{{ form_data.username|default:'' }}" required autocomplete="username">
 							</div>
 						</div>
 

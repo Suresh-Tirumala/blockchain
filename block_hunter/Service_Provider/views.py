@@ -1,6 +1,7 @@
 
 from django.db.models import  Count, Avg
 from django.conf import settings
+from django.db import DatabaseError
 from django.shortcuts import render, redirect
 from django.db.models import Count
 from django.db.models import Q
@@ -12,14 +13,9 @@ import os
 
 import pandas as pd
 
-from sklearn.feature_extraction.text import CountVectorizer
-from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
-from sklearn.metrics import accuracy_score
-
-from sklearn.tree import DecisionTreeClassifier
-
 # Create your views here.
 from Remote_User.models import ClientRegister_Model,detect_cyber_threat,detection_ratio,detection_accuracy
+from block_hunter.ml import calculate_model_accuracies
 
 
 def _training_dataset_path():
@@ -72,8 +68,13 @@ def View_Cyber_Threat_Type_Ratio(request):
     return render(request, 'SProvider/View_Cyber_Threat_Type_Ratio.html', {'objs': obj})
 
 def View_Remote_Users(request):
-    obj=ClientRegister_Model.objects.all()
-    return render(request,'SProvider/View_Remote_Users.html',{'objects':obj})
+    try:
+        obj=ClientRegister_Model.objects.all()
+        return render(request,'SProvider/View_Remote_Users.html',{'objects':obj})
+    except DatabaseError:
+        return render(request, 'SProvider/serviceproviderlogin.html', {
+            'error': 'The database is not ready for this deployment yet. Configure DATABASE_URL and redeploy.',
+        })
 
 def ViewTrendings(request):
     topic = detect_cyber_threat.objects.values('topics').annotate(dcount=Count('topics')).order_by('-dcount')
@@ -134,95 +135,9 @@ def Download_Predicted_DataSets(request):
 
 def train_model(request):
     detection_accuracy.objects.all().delete()
-
-    dataset = pd.read_csv(_training_dataset_path(), encoding='latin-1')
-
-    def apply_results(label):
-        if (label == 0):
-            return 0  # Packet Drop
-        elif (label == 1):
-            return 1  # Packet hijacking
-
-    dataset['Results'] = dataset['attack'].apply(apply_results)
-
-    cv = CountVectorizer()
-
-    x = dataset['pid'].apply(str)
-    y = dataset['Results']
-
-    cv = CountVectorizer()
-
-    print(x)
-    print("Y")
-    print(y)
-
-    x = cv.fit_transform(x)
-
-    models = []
-    from sklearn.model_selection import train_test_split
-    X_train, X_test, y_train, y_test = train_test_split(x, y, test_size=0.20)
-    X_train.shape, X_test.shape, y_train.shape
-
-    print("Naive Bayes")
-
-    from sklearn.naive_bayes import MultinomialNB
-
-    NB = MultinomialNB()
-    NB.fit(X_train, y_train)
-    predict_nb = NB.predict(X_test)
-    naivebayes = accuracy_score(y_test, predict_nb) * 100
-    print("ACCURACY")
-    print(naivebayes)
-    print("CLASSIFICATION REPORT")
-    print(classification_report(y_test, predict_nb))
-    print("CONFUSION MATRIX")
-    print(confusion_matrix(y_test, predict_nb))
-    detection_accuracy.objects.create(names="Naive Bayes", ratio=naivebayes)
-
-
-    # SVM Model
-    print("SVM")
-    from sklearn import svm
-
-    lin_clf = svm.LinearSVC()
-    lin_clf.fit(X_train, y_train)
-    predict_svm = lin_clf.predict(X_test)
-    svm_acc = accuracy_score(y_test, predict_svm) * 100
-    print("ACCURACY")
-    print(svm_acc)
-    print("CLASSIFICATION REPORT")
-    print(classification_report(y_test, predict_svm))
-    print("CONFUSION MATRIX")
-    print(confusion_matrix(y_test, predict_svm))
-    detection_accuracy.objects.create(names="SVM", ratio=svm_acc)
-
-    print("Logistic Regression")
-
-    from sklearn.linear_model import LogisticRegression
-
-    reg = LogisticRegression(random_state=0, solver='lbfgs').fit(X_train, y_train)
-    y_pred = reg.predict(X_test)
-    print("ACCURACY")
-    print(accuracy_score(y_test, y_pred) * 100)
-    print("CLASSIFICATION REPORT")
-    print(classification_report(y_test, y_pred))
-    print("CONFUSION MATRIX")
-    print(confusion_matrix(y_test, y_pred))
-    detection_accuracy.objects.create(names="Logistic Regression", ratio=accuracy_score(y_test, y_pred) * 100)
-
-    print("Extra Tree Classifier")
-    from sklearn.tree import ExtraTreeClassifier
-    etc_clf = ExtraTreeClassifier()
-    etc_clf.fit(X_train, y_train)
-    etcpredict = etc_clf.predict(X_test)
-    print("ACCURACY")
-    print(accuracy_score(y_test, etcpredict) * 100)
-    print("CLASSIFICATION REPORT")
-    print(classification_report(y_test, etcpredict))
-    print("CONFUSION MATRIX")
-    print(confusion_matrix(y_test, etcpredict))
-    models.append(('Extra Tree Classifier', etc_clf))
-    detection_accuracy.objects.create(names="Extra Tree Classifier", ratio=accuracy_score(y_test, etcpredict) * 100)
+    accuracy_rows, dataset = calculate_model_accuracies()
+    for name, ratio in accuracy_rows:
+        detection_accuracy.objects.create(names=name, ratio=ratio)
 
     labeled = _labeled_dataset_path()
     dataset.to_csv(labeled, index=False)

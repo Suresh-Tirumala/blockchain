@@ -156,6 +156,16 @@
 		box-shadow: 0 8px 20px rgba(0,0,0,0.04);
 	}
 
+	.warning-card {
+		margin-top: 2rem;
+		background: rgba(245, 158, 11, 0.12);
+		border: 1px solid rgba(245, 158, 11, 0.35);
+		border-radius: 18px;
+		padding: 1rem 1.25rem;
+		color: #7c2d12;
+		font-weight: 600;
+	}
+
 	.result-label {
 		font-weight: 800;
 		font-size: 0.95rem;
@@ -252,6 +262,10 @@
 		</div>
 		<div class="result-value">{{ objs }}</div>
 	</div>
+	{% endif %}
+
+	{% if warning %}
+	<div class="warning-card">{{ warning }}</div>
 	{% endif %}
 </div>
 

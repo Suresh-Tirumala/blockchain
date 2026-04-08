@@ -1,5 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/**/*.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{**/__pycache__/**,.git/**,.idea/**,block_hunter/db.sqlite3,block_hunter/Labled_data.csv,block_hunter/testData.csv,block_hunter/artifacts/build-info/**}"
+    }
+  },
   "rewrites": [
     {
       "source": "/(.*)",
