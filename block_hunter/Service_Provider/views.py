@@ -1,5 +1,6 @@
 
 from django.db.models import  Count, Avg
+from django.conf import settings
 from django.shortcuts import render, redirect
 from django.db.models import Count
 from django.db.models import Q
@@ -7,6 +8,7 @@ import datetime
 import xlwt
 from django.http import HttpResponse
 import numpy as np
+import os
 
 import pandas as pd
 
@@ -18,6 +20,14 @@ from sklearn.tree import DecisionTreeClassifier
 
 # Create your views here.
 from Remote_User.models import ClientRegister_Model,detect_cyber_threat,detection_ratio,detection_accuracy
+
+
+def _training_dataset_path():
+    return os.path.join(settings.BASE_DIR, "IIoT_Network_Datasets.csv")
+
+
+def _labeled_dataset_path():
+    return os.path.join(settings.BASE_DIR, "Labled_data.csv")
 
 
 def serviceproviderlogin(request):
@@ -43,7 +53,7 @@ def View_Cyber_Threat_Type_Ratio(request):
     obj1 = detect_cyber_threat.objects.all()
     count = obj.count();
     count1 = obj1.count();
-    ratio = (count / count1) * 100
+    ratio = (count / count1) * 100 if count1 else 0
     if ratio != 0:
         detection_ratio.objects.create(names=kword, ratio=ratio)
 
@@ -54,7 +64,7 @@ def View_Cyber_Threat_Type_Ratio(request):
     obj112 = detect_cyber_threat.objects.all()
     count12 = obj12.count();
     count112 = obj112.count();
-    ratio12 = (count12 / count112) * 100
+    ratio12 = (count12 / count112) * 100 if count112 else 0
     if ratio12 != 0:
         detection_ratio.objects.create(names=kword12, ratio=ratio12)
 
@@ -125,7 +135,7 @@ def Download_Predicted_DataSets(request):
 def train_model(request):
     detection_accuracy.objects.all().delete()
 
-    dataset = pd.read_csv("IIoT_Network_Datasets.csv", encoding='latin-1')
+    dataset = pd.read_csv(_training_dataset_path(), encoding='latin-1')
 
     def apply_results(label):
         if (label == 0):
@@ -214,7 +224,7 @@ def train_model(request):
     models.append(('Extra Tree Classifier', etc_clf))
     detection_accuracy.objects.create(names="Extra Tree Classifier", ratio=accuracy_score(y_test, etcpredict) * 100)
 
-    labeled = 'Labled_data.csv'
+    labeled = _labeled_dataset_path()
     dataset.to_csv(labeled, index=False)
     dataset.to_markdown
 

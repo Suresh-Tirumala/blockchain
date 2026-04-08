@@ -1,8 +1,10 @@
 from django.db.models import Count
 from django.db.models import Q
+from django.conf import settings
 from django.shortcuts import render, redirect, get_object_or_404
 import datetime
 import openpyxl
+import os
 
 import pandas as pd
 
@@ -14,6 +16,10 @@ from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import VotingClassifier
 # Create your views here.
 from Remote_User.models import ClientRegister_Model,detect_cyber_threat,detection_ratio,detection_accuracy
+
+
+def _training_dataset_path():
+    return os.path.join(settings.BASE_DIR, "IIoT_Network_Datasets.csv")
 
 def login(request):
 
@@ -78,7 +84,7 @@ def Predict_Cyber_Threat_Type(request):
             Date1= request.POST.get('Date1')
 
 
-        dataset = pd.read_csv("IIoT_Network_Datasets.csv", encoding='latin-1')
+        dataset = pd.read_csv(_training_dataset_path(), encoding='latin-1')
 
         def apply_results(label):
             if (label == 0):
@@ -209,7 +215,7 @@ def Upload_Dataset_Detect(request):
             df = pd.read_csv(file)
 
             # load training dataset
-            dataset = pd.read_csv("IIoT_Network_Datasets.csv", encoding='latin-1')
+            dataset = pd.read_csv(_training_dataset_path(), encoding='latin-1')
 
             dataset['Results'] = dataset['attack'].apply(lambda x: 0 if x == 0 else 1)
 
