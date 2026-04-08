@@ -1,0 +1,207 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BlockHunter | Tactical Dashboard</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Russo+One&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      /* AUTHENTIC MIXED COLOR PALETTE */
+      --navy-blue: #0A192F;
+      --sky-blue: #3AA6FF;
+      --white: #FFFFFF;
+      --light-gray: #F5F7FA;
+      
+      /* Mapping to UI variables */
+      --bg-dark-main: var(--navy-blue);
+      --bg-card: var(--white);
+      --accent-primary: var(--sky-blue);
+      --text-on-dark: var(--white);
+      --text-on-light: #0f172a;
+      --text-dim: #64748b;
+      
+      --nav-height: 75px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark-main);
+      background-image: 
+        radial-gradient(circle at 20% 30%, rgba(58, 166, 255, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(58, 166, 255, 0.08) 0%, transparent 40%);
+      color: var(--text-on-light);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* ── PROJECT TITLE HEADER ── */
+    .project-header {
+      background: var(--navy-blue);
+      padding: 45px 20px;
+      text-align: center;
+      border-bottom: 4px solid var(--accent-primary);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+      position: relative;
+      z-index: 20;
+    }
+
+    .project-header h1 {
+      font-family: 'Russo One', sans-serif;
+      color: var(--white);
+      font-size: clamp(1rem, 2.8vw, 1.8rem);
+      text-transform: uppercase;
+      margin: 0 auto;
+      max-width: 1300px;
+      letter-spacing: 2px;
+      line-height: 1.2;
+      text-shadow: 0 0 20px rgba(58, 166, 255, 0.3);
+    }
+
+    /* ── NAVBAR ── */
+    .navbar {
+      height: var(--nav-height);
+      position: sticky;
+      top: 0;
+      width: 100%;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 2rem;
+      background: var(--white);
+      border-bottom: 1px solid rgba(10, 25, 47, 0.1);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 10px;
+      background: var(--light-gray);
+      padding: 6px;
+      border-radius: 60px;
+      border: 1px solid #e2e8f0;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .nav-link {
+      padding: 8px 20px;
+      border-radius: 50px;
+      text-decoration: none;
+      color: var(--text-dim);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+
+    .nav-link:hover {
+      color: var(--navy-blue);
+      background: rgba(58, 166, 255, 0.1);
+    }
+
+    .nav-link.active {
+      color: var(--white);
+      background: var(--navy-blue);
+      box-shadow: 0 5px 15px rgba(10, 25, 47, 0.3);
+    }
+
+    /* ── CONTENT AREA ── */
+    .mainholder {
+      max-width: 1100px;
+      margin: 3rem auto 6rem;
+      padding: 50px;
+      background: var(--bg-card);
+      border-radius: 30px;
+      border: 2px solid var(--light-gray);
+      box-shadow: 0 40px 80px rgba(0, 0, 0, 0.4);
+      position: relative;
+      z-index: 5;
+      min-height: 400px;
+    }
+
+    .mainholder::before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 4px;
+      background: var(--accent-primary);
+      border-radius: 10px;
+    }
+
+    @media (max-width: 768px) {
+      .nav-links { border-radius: 20px; padding: 10px; }
+      .nav-link { padding: 6px 12px; font-size: 0.7rem; }
+      .mainholder { padding: 25px; margin: 1.5rem 1rem; }
+      .navbar { height: auto; padding: 15px; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Deep Navy Header Bar -->
+  <header class="project-header">
+    <h1>Block Hunter Federated Learning for Cyber Threat Hunting in Blockchain-based IIoT Networks</h1>
+  </header>
+
+  <!-- Clean White Navigation Bar with Original Link Names -->
+  <nav class="navbar">
+    <div class="nav-links">
+      <a href="{% url 'Predict_Cyber_Threat_Type' %}" 
+         class="nav-link {% if request.resolver_match.url_name == 'Predict_Cyber_Threat_Type' %}active{% endif %}">
+         PREDICT CYBER THREAT HUNTING TYPE
+      </a>
+
+      <a href="{% url 'upload_dataset' %}" 
+         class="nav-link {% if request.resolver_match.url_name == 'upload_dataset' %}active{% endif %}">
+         PREDICT MULTIPLE DATA (UPLOAD DATASET)
+      </a>
+      
+      <a href="{% url 'ViewYourProfile' %}" 
+         class="nav-link {% if request.resolver_match.url_name == 'ViewYourProfile' %}active{% endif %}">
+         VIEW YOUR PROFILE
+      </a>
+      
+      <a href="{% url 'login' %}" 
+         class="nav-link" 
+         style="color: #e11d48">
+         LOGOUT
+      </a>
+    </div>
+  </nav>
+
+  <!-- Content Block -->
+  <main class="mainholder">
+    {% block userblock %}
+      <div style="text-align: center; padding: 2rem 0;">
+        <div style="width: 60px; height: 60px; margin: 0 auto 25px; background: var(--light-gray); border: 2px solid var(--accent-primary); border-radius: 16px; display: grid; place-items: center; color: var(--navy-blue);">
+             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <p style="font-family: 'JetBrains Mono'; margin-bottom: 0.75rem; color: var(--accent-primary); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;">// BLOCK_HUNTER_SYSTEM: ONLINE</p>
+        <p style="color: var(--text-dim); font-size: 1.1rem; max-width: 550px; margin: 0 auto; font-weight: 500;">
+          Welcome to the Remote User Command Center. Use the navigation bar above to access prediction tools.
+        </p>
+      </div>
+    {% endblock %}
+  </main>
+</body>
+</html>

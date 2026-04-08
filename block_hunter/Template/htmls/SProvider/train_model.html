@@ -1,0 +1,141 @@
+{% extends 'SProvider/design1.html' %}
+{% block researchblock %}
+
+<!-- Typography for Legibility -->
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+    /* ── PAGE LAYOUT ── */
+    .train-page-container {
+        width: 100%;
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    .table-header {
+        margin-bottom: 2.5rem;
+        border-bottom: 1px solid var(--slate-200);
+        padding-bottom: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .table-header h2 {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 800;
+        font-size: 1.5rem;
+        color: var(--dark-navy);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin: 0;
+    }
+
+    /* ── PROFESSIONAL TABLE UI ── */
+    .table-card {
+        width: 100%;
+        background: #ffffff;
+        border-radius: 20px;
+        overflow: hidden;
+        border: 1px solid var(--slate-200);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+    }
+
+    .modern-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .modern-table th {
+        background-color: var(--dark-navy);
+        color: #ffffff;
+        padding: 22px 25px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+    }
+
+    .modern-table td {
+        padding: 18px 25px;
+        border-bottom: 1px solid var(--slate-200);
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.95rem;
+        color: var(--slate-600);
+        font-weight: 500;
+    }
+
+    .model-name {
+        color: var(--dark-navy);
+        font-weight: 800;
+        text-transform: capitalize;
+    }
+
+    .accuracy-metric {
+        font-family: 'JetBrains Mono', monospace;
+        font-weight: 700;
+        color: var(--orange-vibrant);
+        background: #fff7ed;
+        padding: 6px 14px;
+        border-radius: 10px;
+        border: 1.5px solid rgba(249, 115, 22, 0.2);
+        display: inline-block;
+    }
+
+    .modern-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .modern-table tr:hover td {
+        background-color: #f8fafc;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Resetting narrow Bootstrap constraints */
+    .col-md-5 { width: 100% !important; max-width: 100% !important; flex: 0 0 100% !important; }
+    .container { background-color: transparent !important; padding: 0 !important; width: 100% !important; max-width: 100% !important; }
+</style>
+
+<div class="train-page-container">
+    <div class="table-header">
+        <h2>IIoT Network Training Results</h2>
+        <p style="color: var(--slate-600); font-weight: 500;">Performance metrics from the latest Federated Learning node computation.</p>
+    </div>
+
+    <form role="form" method="POST">
+        {% csrf_token %}
+        <div class="table-card">
+            <table class="modern-table">
+                <thead>
+                    <tr>
+                        <th style="width: 65%;">Intelligence Model Type</th>
+                        <th style="width: 35%; text-align: center;">Accuracy Score</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for object in objs %}
+                    <tr>
+                        <td class="model-name">{{ object.names }}</td>
+                        <td style="text-align: center;">
+                            <span class="accuracy-metric">{{ object.ratio }}</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% if not objs %}
+                    <tr>
+                        <td colspan="2" style="text-align: center; padding: 60px; color: var(--slate-400);">
+                            No training results detected in this network slice.
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

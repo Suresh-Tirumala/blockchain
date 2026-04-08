@@ -1,0 +1,258 @@
+{% extends 'RUser/design.html' %}
+{% block userblock %}
+
+<style>
+	:root {
+		--pred-accent: #0284c7; 
+		--pred-secondary: #4f46e5;
+		--pred-bg: rgba(255, 255, 255, 0.85);
+		--pred-text: #0f172a; /* Deep Slate for maximum legibility */
+		--pred-text-dim: #475569; /* Darker dimmed text for better contrast */
+		--pred-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+	}
+
+	@keyframes fadeUp {
+		from { opacity: 0; transform: translateY(20px); }
+		to { opacity: 1; transform: translateY(0); }
+	}
+
+	/* ── Header Styled as a Separate Bar ── */
+	.pg-header {
+		background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+		padding: 2.5rem 2rem;
+		border-radius: 24px;
+		margin-bottom: 2.5rem;
+		text-align: center;
+		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+		border-bottom: 4px solid var(--pred-accent);
+		animation: fadeUp 0.5s ease both;
+	}
+
+	.pg-title {
+		font-family: 'Plus Jakarta Sans', sans-serif;
+		font-size: 1.75rem;
+		font-weight: 800;
+		color: #ffffff;
+		letter-spacing: -0.02em;
+		margin-bottom: 0.5rem;
+	}
+
+	.pg-sub {
+		font-size: 0.95rem;
+		color: #94a3b8;
+		font-weight: 500;
+		max-width: 600px;
+		margin: 0 auto;
+	}
+
+	/* ── Form Container ── */
+	.prediction-panel {
+		background: var(--pred-bg);
+		border: 1px solid #fff;
+		border-radius: 28px;
+		backdrop-filter: blur(20px);
+		box-shadow: var(--pred-shadow);
+		padding: 3rem;
+		animation: fadeUp 0.6s ease 0.1s both;
+		max-width: 1000px;
+		margin: 0 auto;
+	}
+
+	.section-title {
+		font-size: 0.9rem;
+		font-weight: 800;
+		text-transform: uppercase;
+		letter-spacing: 0.1em;
+		color: var(--pred-accent);
+		margin-bottom: 2.5rem;
+		display: flex;
+		align-items: center;
+		gap: 12px;
+	}
+
+	.section-title::after {
+		content: '';
+		flex: 1;
+		height: 1.5px;
+		background: rgba(2, 132, 199, 0.2);
+	}
+
+	/* ── Grid Form ── */
+	.dataset-grid {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 2rem 3rem;
+		margin-bottom: 3rem;
+	}
+
+	.input-group {
+		display: flex;
+		flex-direction: column;
+		gap: 0.6rem;
+	}
+
+	.input-label {
+		font-size: 0.75rem;
+		font-weight: 800;
+		color: var(--pred-text-dim);
+		text-transform: uppercase;
+		letter-spacing: 0.07em;
+	}
+
+	.tactical-input {
+		background: #ffffff;
+		border: 1.5px solid #cbd5e1;
+		padding: 14px 18px;
+		border-radius: 12px;
+		font-family: 'JetBrains Mono', monospace;
+		font-size: 1rem;
+		font-weight: 500;
+		color: var(--pred-text); 
+		transition: all 0.25s ease;
+	}
+
+	.tactical-input:focus {
+		outline: none;
+		border-color: var(--pred-accent);
+		box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.12);
+	}
+
+	/* ── Prediction Button ── */
+	.btn-predict {
+		background: linear-gradient(135deg, var(--pred-accent), var(--pred-secondary));
+		color: #fff;
+		border: none;
+		padding: 16px 48px;
+		border-radius: 14px;
+		font-weight: 800;
+		font-size: 1.1rem;
+		cursor: pointer;
+		transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+		display: block;
+		width: 100%;
+		max-width: 240px;
+		margin: 0 auto;
+		box-shadow: 0 10px 25px -5px rgba(2, 132, 199, 0.35);
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+	}
+
+	.btn-predict:hover {
+		transform: translateY(-3px);
+		box-shadow: 0 18px 30px -5px rgba(2, 132, 199, 0.45);
+	}
+
+	/* ── Result Card ── */
+	.result-card {
+		margin-top: 3.5rem;
+		background: #ffffff;
+		border-radius: 22px;
+		padding: 1.75rem 2.5rem;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		border-left: 8px solid var(--pred-accent);
+		animation: fadeUp 0.5s ease both;
+		box-shadow: 0 8px 20px rgba(0,0,0,0.04);
+	}
+
+	.result-label {
+		font-weight: 800;
+		font-size: 0.95rem;
+		color: var(--pred-text);
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		display: flex;
+		align-items: center;
+		gap: 12px;
+	}
+
+	.result-value {
+		font-family: 'Plus Jakarta Sans', sans-serif;
+		color: #e11d48; /* Red for emphasis on the threat type */
+		font-size: 1.6rem;
+		font-weight: 800;
+		text-transform: uppercase;
+		letter-spacing: -0.02em;
+	}
+
+	@media (max-width: 850px) {
+		.dataset-grid { grid-template-columns: 1fr; }
+		.prediction-panel { padding: 2rem; }
+		.pg-header { padding: 1.5rem 1rem; }
+	}
+</style>
+
+<div class="pg-header">
+	<h2 class="pg-title">Cyber Threat Predictor</h2>
+	<p class="pg-sub">Input network parameters to analyze potential security anomalies.</p>
+</div>
+
+<div class="prediction-panel">
+	<form role="form" method="POST">
+		{% csrf_token %}
+		
+		<h4 class="section-title">Enter IIOT Network Dataset Details Here !!!</h4>
+
+		<div class="dataset-grid">
+			<div class="input-group">
+				<label class="input-label">Enter pid</label>
+				<input type="text" name="pid" class="tactical-input" required>
+			</div>
+			<div class="input-group">
+				<label class="input-label">Enter ptime</label>
+				<input type="text" name="ptime" class="tactical-input" required>
+			</div>
+
+			<div class="input-group">
+				<label class="input-label">Enter src_ip_address</label>
+				<input type="text" name="src_ip_address" class="tactical-input" required>
+			</div>
+			<div class="input-group">
+				<label class="input-label">Enter dst_ip_address</label>
+				<input type="text" name="dst_ip_address" class="tactical-input" required>
+			</div>
+
+			<div class="input-group">
+				<label class="input-label">Enter frame_protos</label>
+				<input type="text" name="frame_protos" class="tactical-input" required>
+			</div>
+			<div class="input-group">
+				<label class="input-label">Enter src_port</label>
+				<input type="text" name="src_port" class="tactical-input" required>
+			</div>
+
+			<div class="input-group">
+				<label class="input-label">Enter dst_port</label>
+				<input type="text" name="dst_port" class="tactical-input" required>
+			</div>
+			<div class="input-group">
+				<label class="input-label">Enter bytes_trans</label>
+				<input type="text" name="bytes_trans" class="tactical-input" required>
+			</div>
+
+			<div class="input-group">
+				<label class="input-label">Enter protocol</label>
+				<input type="text" name="protocol" class="tactical-input" required>
+			</div>
+			<div class="input-group">
+				<label class="input-label">Enter Date1</label>
+				<input type="text" name="Date1" class="tactical-input" required>
+			</div>
+		</div>
+
+		<button type="submit" name="submit" class="btn-predict">Predict</button>
+	</form>
+
+	{% if objs %}
+	<div class="result-card">
+		<div class="result-label">
+			<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+			PREDICTED CYBER THREAT TYPE:
+		</div>
+		<div class="result-value">{{ objs }}</div>
+	</div>
+	{% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,286 @@
+{% extends 'RUser/design.html' %}
+{% block userblock %}
+
+<style>
+    /* Content Container */
+    .upload-section {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .form-header {
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+    .form-header h2 {
+        font-family: 'Russo One', sans-serif;
+        color: var(--navy-blue);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        font-size: 1.5rem;
+    }
+
+    .form-header p {
+        color: var(--text-dim);
+        font-size: 0.9rem;
+        margin-top: 5px;
+    }
+
+    /* Original form names and structure preserved */
+    .file-drop-area {
+        position: relative;
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        width: 100%;
+        padding: 40px;
+        border: 2px dashed #cbd5e1;
+        border-radius: 20px;
+        background-color: var(--light-gray);
+        transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        text-align: center;
+        cursor: pointer;
+    }
+
+    .file-drop-area:hover {
+        border-color: var(--accent-primary);
+        background-color: rgba(58, 166, 255, 0.05);
+        transform: translateY(-2px);
+    }
+
+    .file-icon {
+        width: 48px;
+        height: 48px;
+        color: var(--accent-primary);
+        margin-bottom: 15px;
+    }
+
+    /* Hidden original input */
+    .file-input {
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        width: 100%;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    .file-msg {
+        font-weight: 700;
+        color: var(--navy-blue);
+        font-size: 0.95rem;
+    }
+
+    /* Primary Action Button */
+    .btn-tactical {
+        background: var(--navy-blue);
+        color: white;
+        border: none;
+        padding: 16px 32px;
+        border-radius: 50px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        font-size: 0.85rem;
+        width: 100%;
+        margin-top: 25px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(10, 25, 47, 0.2);
+        cursor: pointer;
+    }
+
+    .btn-tactical:hover {
+        background: var(--accent-primary);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(58, 166, 255, 0.4);
+    }
+
+    /* ATTRACTIVE RESULT HIGHLIGHTING */
+    .result-container {
+        margin-top: 3.5rem;
+        background: var(--white);
+        border-radius: 24px;
+        box-shadow: 0 25px 60px rgba(10, 25, 47, 0.18);
+        border: 2px solid var(--navy-blue);
+        overflow: hidden;
+        animation: revealResult 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        position: relative;
+    }
+
+    @keyframes revealResult {
+        from { opacity: 0; transform: translateY(30px) scale(0.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .result-title {
+        font-family: 'JetBrains Mono', monospace;
+        background: var(--navy-blue);
+        color: var(--white);
+        padding: 20px 30px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.9rem;
+        letter-spacing: 2px;
+        border-bottom: 4px solid var(--accent-primary);
+    }
+
+    .status-badge {
+        background: var(--accent-primary);
+        color: var(--navy-blue);
+        padding: 5px 14px;
+        border-radius: 6px;
+        font-size: 0.7rem;
+        font-weight: 900;
+        box-shadow: 0 0 15px rgba(58, 166, 255, 0.4);
+    }
+
+    .result-content {
+        padding: 35px;
+        color: #1e293b;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Keyword and Status Highlighting */
+    .result-content b, .result-content strong {
+        color: var(--navy-blue);
+        background: rgba(58, 166, 255, 0.12);
+        padding: 3px 8px;
+        border-radius: 6px;
+        font-weight: 700;
+        border-bottom: 2px solid var(--accent-primary);
+    }
+
+    /* Redefining original font-color tags into modern badges */
+    .result-content font[color="green"] {
+        color: #ffffff !important;
+        background: linear-gradient(135deg, #10b981, #059669);
+        padding: 6px 14px;
+        border-radius: 50px;
+        font-weight: 800;
+        display: inline-block;
+        font-size: 0.8rem;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        margin: 5px 0;
+    }
+
+    .result-content font[color="red"] {
+        color: #ffffff !important;
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        padding: 6px 14px;
+        border-radius: 50px;
+        font-weight: 800;
+        display: inline-block;
+        font-size: 0.8rem;
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        margin: 5px 0;
+    }
+
+    /* High-Contrast Tactical Table */
+    .result-content table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        margin-top: 25px;
+        border: 2px solid #e2e8f0;
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    .result-content th {
+        background: #f8fafc;
+        color: var(--navy-blue);
+        text-align: left;
+        padding: 18px;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        font-weight: 800;
+        border-bottom: 2px solid var(--navy-blue);
+        border-right: 1px solid #e2e8f0;
+    }
+
+    .result-content td {
+        padding: 18px;
+        border-bottom: 1px solid #e2e8f0;
+        border-right: 1px solid #e2e8f0;
+        font-size: 0.95rem;
+        transition: all 0.2s;
+        background: #ffffff;
+    }
+
+    .result-content tr:nth-child(even) td {
+        background-color: #f1f5f9;
+    }
+
+    .result-content tr:hover td {
+        background-color: rgba(58, 166, 255, 0.08);
+        color: var(--navy-blue);
+        border-bottom-color: var(--accent-primary);
+    }
+
+    .result-content th:last-child, .result-content td:last-child {
+        border-right: none;
+    }
+</style>
+
+<div class="upload-section">
+    <div class="form-header">
+        <div style="color: var(--accent-primary); margin-bottom: 12px;">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <h2>UPLOAD DATASET FOR CYBER THREAT DETECTION</h2>
+        <p>SECURE FEDERATED ANALYSIS PROTOCOL v4.0</p>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <div class="file-drop-area" id="drop-area">
+            <div class="file-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+            </div>
+            <span class="file-msg" id="file-name">SELECT DATASET (CSV FILE)</span>
+            <!-- Original field name: dataset_file -->
+            <input type="file" name="dataset_file" class="file-input" required id="file-input">
+        </div>
+
+        <button type="submit" class="btn-tactical">
+            UPLOAD & DETECT
+        </button>
+    </form>
+
+    {% if result %}
+    <div class="result-container">
+        <div class="result-title">
+            <span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 10px;"><polyline points="22 11.08 20 9 11 18 7 14 9 11.92"/><path d="M21 12.07a10 10 0 1 1-5.93-9.14"/></svg>
+                PREDICTION_RESULT_STREAM
+            </span>
+            <span class="status-badge">LIVE_DATA</span>
+        </div>
+        <div class="result-content">
+            <div class="result-data-grid">
+                {{ result|safe }}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    const fileInput = document.getElementById('file-input');
+    const fileMsg = document.getElementById('file-name');
+    
+    fileInput.addEventListener('change', (e) => {
+        const fileName = e.target.files[0] ? e.target.files[0].name : "SELECT DATASET (CSV FILE)";
+        fileMsg.textContent = fileName;
+        if(e.target.files[0]) {
+            fileMsg.style.color = "var(--accent-primary)";
+        }
+    });
+</script>
+
+{% endblock %}

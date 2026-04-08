@@ -1,0 +1,225 @@
+{% extends 'RUser/design.html' %}
+{% block userblock %}
+<style>
+	:root {
+		--profile-accent: #0284c7; 
+		--profile-secondary: #4f46e5;
+		--profile-bg: rgba(255, 255, 255, 0.7);
+		--profile-border: rgba(2, 132, 199, 0.15);
+		--profile-text: #0f172a;
+		--profile-text-dim: #64748b;
+		--profile-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+	}
+
+	@keyframes fadeUp {
+		from { opacity: 0; transform: translateY(15px); }
+		to { opacity: 1; transform: translateY(0); }
+	}
+
+	@keyframes slideIn {
+		from { opacity: 0; transform: translateX(-15px); }
+		to { opacity: 1; transform: translateX(0); }
+	}
+
+	/* ── Header Styled as a Separate Bar ── */
+	.pg-header {
+		background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+		padding: 2.5rem 2rem;
+		border-radius: 24px;
+		margin-bottom: 2.5rem;
+		text-align: center;
+		box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+		border-bottom: 4px solid var(--profile-accent);
+		border-left: 1px solid rgba(255, 255, 255, 0.05);
+		animation: fadeUp 0.5s ease both;
+	}
+
+	.pg-title {
+		font-family: 'Plus Jakarta Sans', sans-serif;
+		font-size: 1.8rem;
+		font-weight: 800;
+		color: #ffffff;
+		letter-spacing: -0.02em;
+		margin-bottom: 0.5rem;
+	}
+
+	.pg-sub {
+		font-size: 0.95rem;
+		color: #94a3b8;
+		font-weight: 500;
+		max-width: 700px;
+		margin: 0 auto;
+	}
+
+	/* ── Profile Layout ── */
+	.profile-grid {
+		display: block; 
+		animation: fadeUp 0.6s ease 0.1s both;
+	}
+
+	/* Information Panel */
+	.info-panel {
+		background: var(--profile-bg);
+		border: 1px solid #fff;
+		border-radius: 24px;
+		backdrop-filter: blur(20px);
+		box-shadow: var(--profile-shadow);
+		padding: 2.5rem;
+		max-width: 900px;
+		margin: 0 auto;
+	}
+
+	.section-title {
+		font-size: 0.85rem;
+		font-weight: 800;
+		text-transform: uppercase;
+		letter-spacing: 0.1em;
+		color: var(--profile-text-dim);
+		margin-bottom: 1.5rem;
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+
+	.section-title::after {
+		content: '';
+		flex: 1;
+		height: 1px;
+		background: rgba(0,0,0,0.05);
+	}
+
+	.data-row {
+		display: flex;
+		align-items: center;
+		padding: 1.1rem 0;
+		border-bottom: 1px solid rgba(0,0,0,0.03);
+		animation: slideIn 0.4s ease both;
+	}
+
+	.data-row:last-child { border-bottom: none; }
+
+	.data-icon {
+		width: 44px;
+		height: 44px;
+		border-radius: 12px;
+		background: #f0f9ff;
+		display: grid;
+		place-items: center;
+		color: var(--profile-accent);
+		margin-right: 1.5rem;
+		flex-shrink: 0;
+	}
+
+	.data-content { flex: 1; min-width: 0; }
+
+	.data-label {
+		font-size: 0.68rem;
+		font-weight: 700;
+		color: var(--profile-text-dim);
+		text-transform: uppercase;
+		margin-bottom: 2px;
+		letter-spacing: 0.05em;
+	}
+
+	.data-value {
+		font-size: 1rem;
+		font-weight: 600;
+		color: var(--profile-text);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.data-value.masked {
+		letter-spacing: 0.3em;
+		color: var(--profile-text-dim);
+	}
+
+	@media (max-width: 768px) {
+		.info-panel { padding: 1.5rem; }
+		.data-icon { margin-right: 1rem; }
+		.pg-header { padding: 2rem 1rem; }
+	}
+</style>
+
+<div class="pg-header">
+	<h2 class="pg-title">My Profile</h2>
+	<p class="pg-sub">Your identity in the BlockHunter intelligence network</p>
+</div>
+
+<div class="profile-grid">
+	<div class="info-panel">
+		<h4 class="section-title">YOUR PROFILE DETAILS !!!</h4>
+		
+		<div class="data-row" style="animation-delay: 0.1s">
+			<div class="data-icon">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+			</div>
+			<div class="data-content">
+				<div class="data-label">USER NAME</div>
+				<div class="data-value">{{ object.username }}</div>
+			</div>
+		</div>
+
+		<div class="data-row" style="animation-delay: 0.15s">
+			<div class="data-icon">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+			</div>
+			<div class="data-content">
+				<div class="data-label">EMAIL</div>
+				<div class="data-value">{{ object.email }}</div>
+			</div>
+		</div>
+
+		<div class="data-row" style="animation-delay: 0.2s">
+			<div class="data-icon">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+			</div>
+			<div class="data-content">
+				<div class="data-label">PASSWORD</div>
+				<div class="data-value masked">••••••••••••</div>
+			</div>
+		</div>
+
+		<div class="data-row" style="animation-delay: 0.25s">
+			<div class="data-icon">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+			</div>
+			<div class="data-content">
+				<div class="data-label">MOBILE NO</div>
+				<div class="data-value">{{ object.phoneno }}</div>
+			</div>
+		</div>
+
+		<div class="data-row" style="animation-delay: 0.3s">
+			<div class="data-icon">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+			</div>
+			<div class="data-content">
+				<div class="data-label">COUNTRY</div>
+				<div class="data-value">{{ object.country }}</div>
+			</div>
+		</div>
+
+		<div class="data-row" style="animation-delay: 0.35s">
+			<div class="data-icon">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+			</div>
+			<div class="data-content">
+				<div class="data-label">STATE</div>
+				<div class="data-value">{{ object.state }}</div>
+			</div>
+		</div>
+
+		<div class="data-row" style="animation-delay: 0.4s">
+			<div class="data-icon">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg>
+			</div>
+			<div class="data-content">
+				<div class="data-label">CITY</div>
+				<div class="data-value">{{ object.city }}</div>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlockHunter | Service Provider</title>
+    
+    <!-- Professional Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Russo+One&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Professional Light Palette */
+            --bg-main: #f1f5f9;
+            --white: #ffffff;
+            --dark-navy: #0f172a;
+            --slate-600: #475569;
+            --slate-200: #e2e8f0;
+            
+            /* Tactical Accents */
+            --orange-vibrant: #f97316;
+            --orange-light: #fb923c;
+            --red-logout: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(249, 115, 22, 0.02) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(15, 23, 42, 0.02) 0%, transparent 40%);
+            color: var(--dark-navy);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* ── PARALLEL TACTICAL HEADER ── */
+        .project-header {
+            background: linear-gradient(to right, #000000 0%, #1e293b 35%, var(--orange-light) 100%);
+            padding: 35px 20px;
+            text-align: center;
+            border-bottom: 4px solid var(--orange-vibrant);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            position: relative;
+            z-index: 20;
+        }
+
+        .project-header h1 {
+            font-family: 'Russo One', sans-serif;
+            color: #fff;
+            font-size: clamp(0.9rem, 2.2vw, 1.5rem);
+            text-transform: uppercase;
+            margin: 0 auto;
+            max-width: 1300px;
+            letter-spacing: 2px;
+            line-height: 1.4;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        /* ── WRAPPING NAVIGATION BAR ── */
+        .navbar {
+            position: sticky;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--slate-200);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+            padding: 1.5rem 0;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        /* ── PERSISTENT MOVING BORDER BUTTONS ── */
+        .nav-item {
+            position: relative;
+            width: calc(25% - 12px);
+            min-width: 240px;
+            height: 64px;
+            padding: 1.5px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: transparent;
+            text-decoration: none;
+            display: flex;
+            z-index: 1;
+        }
+
+        /* Persistent Rotation Animation */
+        .nav-item::before {
+            content: "";
+            position: absolute;
+            inset: -150%;
+            background: conic-gradient(
+                from 0deg,
+                transparent 0deg,
+                transparent 150deg,
+                var(--orange-vibrant) 180deg,
+                transparent 210deg,
+                transparent 360deg
+            );
+            animation: rotate-border 4s linear infinite;
+            z-index: -2;
+        }
+
+        .nav-item.logout::before {
+            background: conic-gradient(from 0deg, transparent 150deg, var(--red-logout) 180deg, transparent 210deg);
+        }
+
+        @keyframes rotate-border {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .nav-content {
+            flex: 1;
+            background: var(--white);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 15px;
+            text-align: center;
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: var(--slate-600);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            border: 1px solid var(--slate-200);
+        }
+
+        .nav-item:hover .nav-content {
+            color: var(--orange-vibrant);
+            background: #fffefb;
+        }
+
+        /* ACTIVE / CLICKED STATE */
+        /* Note: Django templates handle 'active' classes via logic in the href or view context */
+        .nav-item.active .nav-content {
+            color: var(--orange-vibrant);
+            border-color: var(--orange-light);
+            background: var(--white);
+            box-shadow: inset 0 0 10px rgba(249, 115, 22, 0.05);
+        }
+
+        .nav-item.logout.active .nav-content {
+            color: var(--red-logout);
+            border-color: var(--red-logout);
+        }
+
+        .nav-item.logout .nav-content { color: var(--red-logout); }
+        .nav-item.logout:hover .nav-content { background: var(--red-logout); color: white; }
+
+        /* ── MAIN HOLDER ── */
+        .mainholder {
+            max-width: 1250px;
+            margin: 3rem auto 6rem;
+           
+            border-radius: 24px;
+         +
+            border: 1px solid #ffffff;
+            padding: 50px;
+            position: relative;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 1024px) {
+            .nav-item { width: calc(50% - 12px); }
+            .mainholder { margin: 2rem 1rem 4rem; padding: 30px; }
+        }
+
+        @media (max-width: 600px) {
+            .nav-item { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="project-header">
+        <h1>Block Hunter Federated Learning for Cyber Threat Hunting in Blockchain-based IIoT Networks</h1>
+    </header>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-links">
+                <a href="{% url 'train_model' %}" class="nav-item">
+                    <div class="nav-content">Train & Test IIOT Network Datasets</div>
+                </a>
+                <a href="{% url 'likeschart' 'bar' %}" class="nav-item">
+                    <div class="nav-content">View Accuracy in Bar Chart</div>
+                </a>
+                <a href="{% url 'charts1' 'line' %}" class="nav-item">
+                    <div class="nav-content">View Accuracy Results</div>
+                </a>
+                <a href="{% url 'View_Prediction_Of_Cyber_Threat_Type' %}" class="nav-item">
+                    <div class="nav-content">View Prediction Of Threat Type</div>
+                </a>
+                <a href="{% url 'View_Cyber_Threat_Type_Ratio' %}" class="nav-item">
+                    <div class="nav-content">View Threat Ratio</div>
+                </a>
+                <a href="{% url 'Download_Predicted_DataSets' %}" class="nav-item">
+                    <div class="nav-content">Download Predicted Data Sets</div>
+                </a>
+                <a href="{% url 'charts' 'line' %}" class="nav-item">
+                    <div class="nav-content">View Ratio Results</div>
+                </a>
+                <a href="{% url 'View_Remote_Users' %}" class="nav-item">
+                    <div class="nav-content">View All Remote Users</div>
+                </a>
+                <a href="{% url 'login' %}" class="nav-item logout">
+                    <div class="nav-content">Logout</div>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="mainholder">
+        {% block researchblock %}
+            <div style="text-align: center; padding: 2rem 0;">
+                <div style="width: 70px; height: 70px; margin: 0 auto 25px; background: #fff7ed; border: 2.5px solid var(--orange-vibrant); border-radius: 20px; display: grid; place-items: center; color: var(--orange-vibrant); box-shadow: 0 8px 15px rgba(249, 115, 22, 0.1);">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <h2 style="font-family: 'Plus Jakarta Sans'; font-weight: 800; font-size: 1.5rem; color: var(--dark-navy); margin-bottom: 0.8rem;">Provider Command Center</h2>
+                <p style="font-family: 'JetBrains Mono'; margin-bottom: 1.2rem; color: var(--orange-vibrant); font-weight: 700; letter-spacing: 0.05em;">// NODE_STATUS: ONLINE</p>
+                <p style="color: var(--slate-600); font-size: 1.05rem; max-width: 600px; margin: 0 auto; font-weight: 500;">
+                    Environment initialized. Select a module from the navigation panel above to manage datasets or view real-time IIoT network analytics.
+                </p>
+            </div>
+        {% endblock %}
+    </main>
+
+    <script>
+        /** * Note for Django Implementation:
+         * To keep the orange font persistent after clicking, 
+         * you can compare the current URL window.location.pathname 
+         * with the href of each link.
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentPath = window.location.pathname;
+            const navItems = document.querySelectorAll('.nav-item');
+
+            navItems.forEach(item => {
+                const linkHref = item.getAttribute('href');
+                if (linkHref && currentPath.includes(linkHref) && linkHref !== "#") {
+                    item.classList.add('active');
+                }
+                
+                // Optional: For internal preview/demo purposes
+                item.addEventListener('click', function() {
+                    navItems.forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,172 @@
+{% extends 'SProvider/design1.html' %}
+{% block researchblock %}
+
+<!-- Typography for Professionalism -->
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+    /* ── PAGE LAYOUT ADJUSTMENTS ── */
+    .ratio-page-container {
+        width: 100%;
+        /* Ensure the container can grow and is not clipped */
+        min-height: 600px;
+        padding: 10px;
+        animation: fadeIn 0.5s ease-out;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .section-header {
+        margin-bottom: 2.5rem;
+        border-bottom: 1px solid var(--slate-200);
+        padding-bottom: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .section-header h2 {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 800;
+        font-size: 1.6rem;
+        color: var(--dark-navy);
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        margin: 0;
+    }
+
+    .section-header p {
+        color: var(--slate-600);
+        font-size: 1rem;
+        font-weight: 500;
+    }
+
+    /* ── TABLE VISIBILITY REFINEMENTS ── */
+    .table-wrapper {
+        width: 100%;
+        background: #ffffff;
+        border-radius: 20px;
+        border: 1px solid var(--slate-200);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+        /* Allow internal scrolling if data exceeds container width */
+        overflow: hidden; 
+        margin-bottom: 2rem;
+    }
+
+    .table-responsive {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .modern-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        min-width: 600px; /* Ensures the table doesn't squash too much */
+    }
+
+    .modern-table th {
+        background-color: var(--dark-navy);
+        color: #ffffff;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        padding: 22px 25px;
+        border: none;
+    }
+
+    .modern-table td {
+        padding: 20px 25px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.95rem;
+        color: var(--slate-600);
+        border-bottom: 1px solid var(--slate-200);
+        font-weight: 500;
+    }
+
+    .modern-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* ── DATA STYLING ── */
+    .threat-type-cell {
+        color: var(--dark-navy) !important;
+        font-weight: 700 !important;
+        text-transform: capitalize;
+    }
+
+    .ratio-badge {
+        display: inline-block;
+        background: #fff7ed;
+        color: var(--orange-vibrant);
+        padding: 8px 16px;
+        border-radius: 10px;
+        font-family: 'JetBrains Mono', monospace;
+        font-weight: 700;
+        font-size: 1rem;
+        border: 1.5px solid rgba(249, 115, 22, 0.25);
+        box-shadow: 0 2px 8px rgba(249, 115, 22, 0.05);
+    }
+
+    .modern-table tr:hover td {
+        background-color: #f8fafc;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(15px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Overriding original Bootstrap/Injected constraints that cause cutting */
+    .col-md-5 { width: 100% !important; max-width: 100% !important; flex: 0 0 100% !important; }
+    .container { background-color: transparent !important; padding: 0 !important; width: 100% !important; max-width: 100% !important; }
+    .container-fluid { padding: 0 !important; }
+    .row { margin: 0 !important; }
+</style>
+
+<div class="ratio-page-container">
+    <div class="section-header">
+        <h2>Cyber Threat Ratio Analysis</h2>
+        <p>Comprehensive distribution details of identified hunting types across the federated IIoT blockchain nodes.</p>
+    </div>
+
+    <form role="form" method="POST">
+        {% csrf_token %}
+        <fieldset style="border: none; padding: 0; margin: 0;">
+            <div class="table-wrapper">
+                <div class="table-responsive">
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 65%;">Cyber Threat Hunting Type</th>
+                                <th style="width: 35%; text-align: center;">Ratio Metric</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for object in objs %}
+                            <tr>
+                                <td class="threat-type-cell">{{ object.names }}</td>
+                                <td style="text-align: center;">
+                                    <span class="ratio-badge">{{ object.ratio }}</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% if not objs %}
+                            <tr>
+                                <td colspan="2" style="text-align: center; padding: 60px; color: var(--text-dim);">
+                                    No ratio data synchronized for this node round.
+                                </td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </fieldset>
+    </form>
+</div>
+
+{% endblock %}

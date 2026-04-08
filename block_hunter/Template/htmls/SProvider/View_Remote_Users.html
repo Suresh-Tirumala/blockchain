@@ -1,0 +1,152 @@
+{% extends 'SProvider/design1.html' %}
+{% block researchblock %}
+
+<!-- Typography for Legibility -->
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+
+<style>
+    /* ── PAGE LAYOUT ADJUSTMENTS ── */
+    .users-page-container {
+        width: 100%;
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    .section-header {
+        margin-bottom: 2rem;
+        border-bottom: 1px solid var(--slate-200);
+        padding-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .section-header h2 {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 800;
+        font-size: 1.4rem;
+        color: var(--dark-navy);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin: 0;
+    }
+
+    .status-badge {
+        background: #fff7ed;
+        color: var(--orange-vibrant);
+        padding: 4px 12px;
+        border-radius: 50px;
+        font-size: 0.65rem;
+        font-weight: 800;
+        border: 1px solid rgba(249, 115, 22, 0.2);
+    }
+
+    /* ── TABLE VISIBILITY FIXES ── */
+    .table-responsive {
+        width: 100%;
+        overflow-x: auto;
+        background: #ffffff;
+        border-radius: 16px;
+        border: 1px solid var(--slate-200);
+    }
+
+    .modern-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .modern-table th {
+        background-color: var(--dark-navy);
+        color: #ffffff;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        padding: 18px 20px;
+        border: none;
+    }
+
+    .modern-table td {
+        padding: 16px 20px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.85rem;
+        color: var(--slate-600);
+        border-bottom: 1px solid var(--slate-200);
+        font-weight: 500;
+    }
+
+    .modern-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* Highlighting specific data columns */
+    .user-name-cell {
+        color: var(--dark-navy) !important;
+        font-weight: 700 !important;
+    }
+
+    .email-cell {
+        color: var(--orange-vibrant) !important;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.8rem !important;
+    }
+
+    .modern-table tr:hover td {
+        background-color: #f8fafc;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Resetting original narrow column constraints */
+    .col-md-5 { width: 100% !important; max-width: 100% !important; flex: 0 0 100% !important; }
+</style>
+
+<div class="users-page-container">
+    <div class="section-header">
+        <h2>View All Remote Users</h2>
+        <span class="status-badge">Total Nodes: {{ objects|length }}</span>
+    </div>
+
+    <form role="form" method="POST">
+        {% csrf_token %}
+        <div class="table-responsive">
+            <table class="modern-table">
+                <thead>
+                    <tr>
+                        <th>User Name</th>
+                        <th>Email Address</th>
+                        <th>Mobile No</th>
+                        <th>Country</th>
+                        <th>State</th>
+                        <th>City</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for o in objects %}
+                    <tr>
+                        <td class="user-name-cell">{{o.username}}</td>
+                        <td class="email-cell">{{o.email}}</td>
+                        <td>{{o.phoneno}}</td>
+                        <td>{{o.country}}</td>
+                        <td>{{o.state}}</td>
+                        <td>{{o.city}}</td>
+                    </tr>
+                    {% endfor %}
+                    {% if not objects %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-dim);">
+                            No remote users found in the blockchain network.
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

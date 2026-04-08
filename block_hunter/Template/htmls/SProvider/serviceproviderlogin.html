@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>BlockHunter — Provider Portal</title>
+
+	<!-- Professional Typography -->
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link
+		href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Russo+One&family=Outfit:wght@300;400;500;600;700&display=swap"
+		rel="stylesheet">
+
+	<!-- Three.js Library -->
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+	<style>
+		:root {
+			/* Tactical Crimson & Onyx Palette */
+			--bg-deep: #060505;
+			--bg-card: rgba(12, 10, 10, 0.88);
+			/* Balanced transparency */
+			--bg-left-panel: rgba(10, 8, 8, 0.45);
+			--accent-crimson: #ff114b;
+			--accent-orange: #f97316;
+			--text-white: #fafaf9;
+			--text-label: #a8a29e;
+			--input-bg: #e0e7ff;
+			--border-dim: rgba(255, 255, 255, 0.1);
+		}
+
+		* {
+			box-sizing: border-box;
+			margin: 0;
+			padding: 0;
+		}
+
+		body {
+			background-color: var(--bg-deep);
+			color: var(--text-white);
+			font-family: 'Outfit', sans-serif;
+			min-height: 100vh;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			overflow: hidden;
+			padding: 2rem 1rem;
+		}
+
+		/* ── MAGIC RINGS BACKGROUND ── */
+		#magic-rings-container {
+			position: fixed;
+			inset: 0;
+			z-index: 0;
+			background-color: transparent;
+			pointer-events: none;
+		}
+
+		#magic-rings-container canvas {
+			display: block;
+			width: 100% !important;
+			height: 100% !important;
+		}
+
+		/* ── MOVING BORDER CARD CONTAINER ── */
+		.login-card-container {
+			position: relative;
+			z-index: 10;
+			width: 100%;
+			max-width: 1000px;
+			padding: 2px;
+			border-radius: 32px;
+			overflow: hidden;
+			background: transparent;
+			display: flex;
+			justify-content: center;
+			animation: cardFadeIn 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+		}
+
+		.login-card-container::before {
+			content: "";
+			position: absolute;
+			inset: -150%;
+			background: conic-gradient(from 0deg,
+					transparent 0deg,
+					transparent 150deg,
+					var(--accent-crimson) 180deg,
+					transparent 210deg,
+					transparent 360deg);
+			animation: rotate-border 3s linear infinite;
+			z-index: 1;
+		}
+
+		@keyframes rotate-border {
+			from {
+				transform: rotate(0deg);
+			}
+
+			to {
+				transform: rotate(360deg);
+			}
+		}
+
+		/* ── MAIN CARD LAYOUT ── */
+		.login-card {
+			width: 100%;
+			background: var(--bg-card);
+			backdrop-filter: blur(20px);
+			-webkit-backdrop-filter: blur(20px);
+			border-radius: 30px;
+			position: relative;
+			z-index: 2;
+			box-shadow: 0 40px 100px -20px rgba(0, 0, 0, 1);
+			border: 1px solid var(--border-dim);
+			display: flex;
+			overflow: hidden;
+		}
+
+		@keyframes cardFadeIn {
+			from {
+				opacity: 0;
+				transform: scale(0.95) translateY(20px);
+			}
+
+			to {
+				opacity: 1;
+				transform: scale(1) translateY(0);
+			}
+		}
+
+		.panel-left {
+			flex: 1.2;
+			background: var(--bg-left-panel);
+			padding: 4.5rem 3.5rem;
+			text-align: left;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			border-right: 1px solid var(--border-dim);
+		}
+
+		.brand-icon {
+			width: 54px;
+			height: 54px;
+			background: linear-gradient(135deg, var(--accent-crimson), var(--accent-orange));
+			border-radius: 14px;
+			display: grid;
+			place-items: center;
+			margin-bottom: 2.5rem;
+			box-shadow: 0 0 40px rgba(255, 17, 75, 0.5);
+		}
+
+		.brand-title {
+			font-family: 'Outfit', sans-serif;
+			font-weight: 700;
+			font-size: 2.4rem;
+			line-height: 1.1;
+			text-transform: uppercase;
+			margin-bottom: 0.5rem;
+			letter-spacing: -1px;
+		}
+
+		.brand-accent {
+			font-family: 'Outfit', sans-serif;
+			font-weight: 800;
+			font-size: 2.2rem;
+			line-height: 1.1;
+			text-transform: uppercase;
+			background: linear-gradient(to right, var(--accent-crimson), var(--accent-orange));
+			-webkit-background-clip: text;
+			background-clip: text;
+			-webkit-text-fill-color: transparent;
+			margin-bottom: 2rem;
+		}
+
+		.brand-desc {
+			color: var(--text-label);
+			font-size: 1.05rem;
+			line-height: 1.6;
+			margin-bottom: 3rem;
+			font-weight: 400;
+			max-width: 95%;
+		}
+
+		.tag-group {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.75rem;
+			margin-top: auto;
+		}
+
+		.tag {
+			background: rgba(255, 255, 255, 0.05);
+			border: 1px solid var(--border-dim);
+			padding: 8px 16px;
+			border-radius: 10px;
+			font-size: 0.65rem;
+			font-weight: 700;
+			color: var(--text-label);
+			text-transform: uppercase;
+			letter-spacing: 1px;
+		}
+
+		.panel-right {
+			flex: 1;
+			padding: 4.5rem 3.5rem;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			text-align: left;
+		}
+
+		.form-header {
+			margin-bottom: 3.5rem;
+		}
+
+		.system-portal {
+			color: var(--accent-crimson);
+			font-size: 0.85rem;
+			font-weight: 800;
+			text-transform: uppercase;
+			letter-spacing: 2.5px;
+			margin-bottom: 0.5rem;
+			display: block;
+		}
+
+		.form-title {
+			font-size: 2.1rem;
+			font-weight: 700;
+			color: var(--text-white);
+			letter-spacing: -0.5px;
+		}
+
+		.fg {
+			margin-bottom: 1.75rem;
+		}
+
+		label {
+			display: block;
+			font-size: 0.75rem;
+			font-weight: 800;
+			color: var(--text-label);
+			text-transform: uppercase;
+			letter-spacing: 1.5px;
+			margin-bottom: 0.75rem;
+		}
+
+		.finput {
+			width: 100%;
+			background: var(--input-bg);
+			border: none;
+			border-radius: 12px;
+			padding: 16px 20px;
+			color: #1e1b4b;
+			font-family: 'Outfit', sans-serif;
+			font-size: 1rem;
+			font-weight: 500;
+			transition: all 0.3s ease;
+			outline: none;
+		}
+
+		.finput:focus {
+			box-shadow: 0 0 0 4px rgba(255, 17, 75, 0.3);
+		}
+
+		.btn-main {
+			width: 100%;
+			background: linear-gradient(to right, var(--accent-crimson), var(--accent-orange));
+			color: white;
+			border: none;
+			padding: 18px;
+			border-radius: 14px;
+			font-weight: 800;
+			font-size: 1rem;
+			cursor: pointer;
+			text-transform: uppercase;
+			letter-spacing: 2px;
+			box-shadow: 0 15px 35px -10px rgba(255, 17, 75, 0.6);
+			transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+			margin-top: 1rem;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 10px;
+		}
+
+		.btn-main:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 20px 45px -10px rgba(255, 17, 75, 0.8);
+		}
+
+		.btn-ghost {
+			display: block;
+			text-align: center;
+			margin-top: 2rem;
+			color: var(--text-label);
+			text-decoration: none;
+			font-size: 0.9rem;
+			font-weight: 600;
+			padding: 12px;
+			transition: all 0.3s;
+		}
+
+		.btn-ghost:hover {
+			color: var(--text-white);
+		}
+
+		@media (max-width: 900px) {
+			body {
+				overflow-y: auto;
+			}
+
+			.login-card {
+				flex-direction: column;
+			}
+
+			.panel-left {
+				padding: 3rem 2rem;
+				border-right: none;
+				border-bottom: 1px solid var(--border-dim);
+			}
+
+			.panel-right {
+				padding: 3rem 2rem;
+			}
+		}
+
+		.error-box {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			background: rgba(255, 17, 75, 0.12);
+			border: 1px solid rgba(255, 17, 75, 0.4);
+			border-radius: 12px;
+			padding: 14px 18px;
+			color: #ff6b8a;
+			font-size: 0.88rem;
+			font-weight: 600;
+			margin-bottom: 1.5rem;
+			animation: shakeError 0.4s ease;
+		}
+
+		@keyframes shakeError {
+			0%, 100% { transform: translateX(0); }
+			20%, 60% { transform: translateX(-6px); }
+			40%, 80% { transform: translateX(6px); }
+		}
+	</style>
+</head>
+
+<body>
+	<!-- Magic Rings Background -->
+	<div id="magic-rings-container"></div>
+
+	<div class="login-card-container">
+		<div class="login-card">
+			<div class="panel-left">
+				<div class="brand-icon">
+					<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"
+						stroke-linecap="round" stroke-linejoin="round">
+						<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+					</svg>
+				</div>
+				<h1 class="brand-title">Block Hunter</h1>
+				<h2 class="brand-accent">Federated Learning</h2>
+
+				<p class="brand-desc">Cyber Threat Hunting in Blockchain-based IIoT Networks. An integrated ecosystem
+					for real-time anomaly detection and secure multi-node intelligence.</p>
+
+				<div class="tag-group">
+					<span class="tag">Federated Learning</span>
+					<span class="tag">Anomaly Detection</span>
+					<span class="tag">Threat Hunting</span>
+					<span class="tag">Blockchain</span>
+					<span class="tag">IIoT</span>
+					<span class="tag">IoT</span>
+				</div>
+			</div>
+
+			<div class="panel-right">
+				<div class="form-header">
+					<span class="system-portal">System Portal</span>
+					<h2 class="form-title">Service Provider Login</h2>
+				</div>
+
+				<form id="loginForm" method="POST" action="/serviceproviderlogin/">
+				{% csrf_token %}
+
+				{% if error %}
+				<div class="error-box">
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+					{{ error }}
+				</div>
+				{% endif %}
+
+				<div class="fg">
+					<label for="username">Operator Username</label>
+					<input id="username" class="finput" type="text" name="username" placeholder="Enter provider ID"
+						required>
+				</div>
+
+				<div class="fg">
+					<label for="password">Access Security Key</label>
+					<input id="password" class="finput" type="password" name="password" placeholder="••••••••"
+						required>
+				</div>
+
+				<button type="submit" class="btn-main" id="login-btn" onclick="this.querySelector('#btn-txt').innerText='Authenticating...'">
+					<span id="btn-txt">Login →</span>
+				</button>
+
+				<a href="/" class="btn-ghost">Back to User Login</a>
+			</form>
+			</div>
+		</div>
+	</div>
+
+	<script id="vertexShader" type="x-shader/x-vertex">
+		void main() {
+			gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+		}
+	</script>
+
+	<script id="fragmentShader" type="x-shader/x-fragment">
+		precision highp float;
+
+		uniform float uTime, uAttenuation, uLineThickness;
+		uniform float uBaseRadius, uRadiusStep, uScaleRate;
+		uniform float uOpacity, uNoiseAmount, uRotation, uRingGap;
+		uniform float uFadeIn, uFadeOut;
+		uniform float uMouseInfluence, uHoverAmount, uHoverScale, uParallax, uBurst;
+		uniform vec2 uResolution, uMouse;
+		uniform vec3 uColor, uColorTwo;
+		uniform int uRingCount;
+
+		const float HP = 1.5707963;
+		const float CYCLE = 3.45;
+
+		float fade(float t) {
+			return t < uFadeIn ? smoothstep(0.0, uFadeIn, t) : 1.0 - smoothstep(uFadeOut, CYCLE - 0.2, t);
+		}
+
+		float ring(vec2 p, float ri, float cut, float t0, float px) {
+			float t = mod(uTime + t0, CYCLE);
+			float r = ri + t / CYCLE * uScaleRate;
+			float d = abs(length(p) - r);
+			float a = atan(abs(p.y), abs(p.x)) / HP;
+			float th = max(1.0 - a, 0.5) * px * uLineThickness;
+			float h = (1.0 - smoothstep(th, th * 1.5, d)) + 1.0;
+			d += pow(cut * a, 3.0) * r;
+			return h * exp(-uAttenuation * d) * fade(t);
+		}
+
+		void main() {
+			float px = 1.0 / min(uResolution.x, uResolution.y);
+			vec2 p = (gl_FragCoord.xy - 0.5 * uResolution.xy) * px;
+			
+            // Centered slightly to the left for better balance
+            p.x += 0.12; 
+
+			float cr = cos(uRotation), sr = sin(uRotation);
+			p = mat2(cr, -sr, sr, cr) * p;
+			p -= uMouse * uMouseInfluence;
+			float sc = mix(1.0, uHoverScale, uHoverAmount) + uBurst * 0.3;
+			p /= sc;
+			vec3 c = vec3(0.0);
+			float rcf = max(float(uRingCount) - 1.0, 1.0);
+			for (int i = 0; i < 12; i++) { 
+				if (i >= uRingCount) break;
+				float fi = float(i);
+				vec2 pr = p - fi * uParallax * uMouse;
+				vec3 rc = mix(uColor, uColorTwo, fi / rcf);
+				c = mix(c, rc, vec3(ring(pr, uBaseRadius + fi * uRadiusStep, pow(uRingGap, fi), i == 0 ? 0.0 : 2.95 * fi, px)));
+			}
+			
+            // Muted brightness multiplier for a cleaner look
+            c *= 0.75 + uBurst * 2.0; 
+            
+			float n = fract(sin(dot(gl_FragCoord.xy + uTime * 100.0, vec2(12.9898, 78.233))) * 43758.5453);
+			c += (n - 0.5) * uNoiseAmount;
+			gl_FragColor = vec4(c, max(c.r, max(c.g, c.b)) * uOpacity);
+		}
+	</script>
+
+	<script>
+		window.onload = function () {
+			const mount = document.getElementById('magic-rings-container');
+			const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+			renderer.setClearColor(0x000000, 0);
+			mount.appendChild(renderer.domElement);
+
+			const scene = new THREE.Scene();
+			const camera = new THREE.OrthographicCamera(-0.5, 0.5, 0.5, -0.5, 0.1, 10);
+			camera.position.z = 1;
+
+			// REFINED TACTICAL CONFIG (Muted and Sharp)
+			const config = {
+				color: '#ff114b',
+				colorTwo: '#3d0714', // Deeper, more abyssal secondary color
+				speed: 0.5,
+				ringCount: 10,
+				attenuation: 9.5,   // Higher = Sharper, less overwhelming glow
+				lineThickness: 2.8, // Thinner, more precise lines
+				baseRadius: 0.42,
+				radiusStep: 0.22,
+				scaleRate: 0.2,
+				opacity: 0.65,      // Lower opacity for transparency and subtleness
+				noiseAmount: 0.04,
+				rotation: -15,
+				ringGap: 1.12,
+				fadeIn: 0.6,
+				fadeOut: 0.7,
+				followMouse: true,
+				mouseInfluence: 0.2,
+				hoverScale: 1.08,
+				parallax: 0.06,
+				clickBurst: true
+			};
+
+			const mouse = { current: [0, 0], smooth: [0, 0] };
+			const state = { hoverAmount: 0, isHovered: false, burst: 0 };
+
+			const uniforms = {
+				uTime: { value: 0 },
+				uAttenuation: { value: config.attenuation },
+				uResolution: { value: new THREE.Vector2() },
+				uColor: { value: new THREE.Color(config.color) },
+				uColorTwo: { value: new THREE.Color(config.colorTwo) },
+				uLineThickness: { value: config.lineThickness },
+				uBaseRadius: { value: config.baseRadius },
+				uRadiusStep: { value: config.radiusStep },
+				uScaleRate: { value: config.scaleRate },
+				uRingCount: { value: config.ringCount },
+				uOpacity: { value: config.opacity },
+				uNoiseAmount: { value: config.noiseAmount },
+				uRotation: { value: (config.rotation * Math.PI) / 180 },
+				uRingGap: { value: config.ringGap },
+				uFadeIn: { value: config.fadeIn },
+				uFadeOut: { value: config.fadeOut },
+				uMouse: { value: new THREE.Vector2() },
+				uMouseInfluence: { value: config.mouseInfluence },
+				uHoverAmount: { value: 0 },
+				uHoverScale: { value: config.hoverScale },
+				uParallax: { value: config.parallax },
+				uBurst: { value: 0 },
+			};
+
+			const material = new THREE.ShaderMaterial({
+				vertexShader: document.getElementById('vertexShader').textContent,
+				fragmentShader: document.getElementById('fragmentShader').textContent,
+				uniforms,
+				transparent: true
+			});
+
+			const quad = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material);
+			scene.add(quad);
+
+			function resize() {
+				const w = window.innerWidth;
+				const h = window.innerHeight;
+				renderer.setSize(w, h);
+				uniforms.uResolution.value.set(w * window.devicePixelRatio, h * window.devicePixelRatio);
+			}
+
+			window.addEventListener('resize', resize);
+			resize();
+
+			window.addEventListener('mousemove', (e) => {
+				mouse.current[0] = (e.clientX / window.innerWidth) - 0.5;
+				mouse.current[1] = -((e.clientY / window.innerHeight) - 0.5);
+			});
+
+			window.addEventListener('mousedown', () => { state.burst = 1; });
+
+			const cardContainer = document.querySelector('.login-card-container');
+			document.addEventListener('mousemove', (e) => {
+				const r = cardContainer.getBoundingClientRect();
+				const x = ((e.clientX - r.left) / r.width - 0.5) * 3;
+				const y = ((e.clientY - r.top) / r.height - 0.5) * 3;
+				cardContainer.style.transform = `perspective(1200px) rotateX(${-y}deg) rotateY(${x}deg)`;
+				state.isHovered = true;
+			});
+
+			document.addEventListener('mouseleave', () => {
+				cardContainer.style.transition = 'transform 0.8s ease';
+				cardContainer.style.transform = '';
+				state.isHovered = false;
+				setTimeout(() => cardContainer.style.transition = '', 800);
+			});
+
+			function animate(t) {
+				requestAnimationFrame(animate);
+
+				mouse.smooth[0] += (mouse.current[0] - mouse.smooth[0]) * 0.05;
+				mouse.smooth[1] += (mouse.current[1] - mouse.smooth[1]) * 0.05;
+				state.hoverAmount += ((state.isHovered ? 1 : 0) - state.hoverAmount) * 0.05;
+				state.burst *= 0.94;
+
+				uniforms.uTime.value = t * 0.001 * config.speed;
+				uniforms.uMouse.value.set(mouse.smooth[0], mouse.smooth[1]);
+				uniforms.uHoverAmount.value = state.hoverAmount;
+				uniforms.uBurst.value = state.burst;
+
+				renderer.render(scene, camera);
+			}
+			animate(0);
+		};
+	</script>
+</body>
+
+</html>

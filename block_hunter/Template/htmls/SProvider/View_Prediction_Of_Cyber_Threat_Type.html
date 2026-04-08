@@ -1,0 +1,241 @@
+{% extends 'SProvider/design1.html' %}
+{% block researchblock %}
+
+<!-- Professional Typography -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        /* Professional Light Enterprise Palette */
+        --bg-card: #ffffff;
+        --accent-crimson: #e11d48; 
+        --accent-orange: #f97316;
+        --text-main: #0f172a;
+        --text-label: #64748b;
+        --border-dim: rgba(2, 132, 199, 0.1);
+        --table-header: #f8fafc;
+    }
+
+    /* ── MOVING BORDER CARD CONTAINER ── */
+    .prediction-card-container {
+        position: relative;
+        width: 100%;
+        max-width: 100%;
+        margin: 20px auto;
+        padding: 3px; /* Border thickness for the animation */
+        border-radius: 28px;
+        overflow: hidden;
+        background: transparent;
+        animation: cardFadeIn 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    /* The Rotating Conic Glow (Moving Border Effect) */
+    .prediction-card-container::before {
+        content: "";
+        position: absolute;
+        inset: -150%;
+        background: conic-gradient(
+            from 0deg,
+            transparent 0deg,
+            transparent 150deg,
+            var(--accent-orange) 180deg,
+            transparent 210deg,
+            transparent 360deg
+        );
+        animation: rotate-border 4s linear infinite;
+        z-index: 1;
+    }
+
+    @keyframes rotate-border {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    /* ── MAIN CARD BODY (Light Mode) ── */
+    .prediction-card {
+        width: 100%;
+        background: var(--bg-card);
+        backdrop-filter: blur(40px);
+        -webkit-backdrop-filter: blur(40px);
+        border-radius: 26px;
+        position: relative;
+        z-index: 2;
+        padding: 3.5rem;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.05);
+        border: 1px solid var(--border-dim);
+    }
+
+    @keyframes cardFadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .table-header {
+        margin-bottom: 2.5rem;
+        border-bottom: 1.5px solid #f1f5f9;
+        padding-bottom: 1.5rem;
+        text-align: center;
+    }
+
+    .system-label {
+        color: var(--accent-orange);
+        font-size: 0.8rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        margin-bottom: 0.75rem;
+        display: block;
+    }
+
+    .table-title {
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: var(--text-main);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* ── TABLE VISIBILITY VIEWPORT ── */
+    .table-viewport {
+        width: 100%;
+        overflow-x: auto;
+        border-radius: 16px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+    }
+
+    /* Professional Scrollbar */
+    .table-viewport::-webkit-scrollbar {
+        height: 10px;
+    }
+    .table-viewport::-webkit-scrollbar-track {
+        background: #f1f5f9;
+        border-radius: 10px;
+    }
+    .table-viewport::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 10px;
+        border: 2px solid #f1f5f9;
+    }
+    .table-viewport::-webkit-scrollbar-thumb:hover {
+        background: var(--accent-orange);
+    }
+
+    .modern-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 1600px; 
+    }
+
+    .modern-table th {
+        background-color: var(--table-header);
+        color: var(--text-main);
+        font-size: 0.72rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        padding: 20px 15px;
+        text-align: left;
+        border-bottom: 2px solid #e2e8f0;
+        white-space: nowrap;
+    }
+
+    .modern-table td {
+        padding: 16px 15px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.88rem;
+        color: var(--text-main);
+        border-bottom: 1px solid #f1f5f9;
+        white-space: nowrap;
+        font-weight: 500;
+    }
+
+    .ip-addr {
+        font-family: 'JetBrains Mono', monospace;
+        color: var(--accent-orange);
+        font-weight: 600;
+    }
+
+    .prediction-badge {
+        font-weight: 800;
+        color: #fff;
+        text-transform: uppercase;
+        background: var(--accent-crimson);
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-size: 0.7rem;
+        display: inline-block;
+        box-shadow: 0 4px 10px rgba(225, 29, 72, 0.2);
+    }
+
+    .modern-table tr:hover td {
+        background-color: #f8fafc;
+    }
+
+    /* Neutralize original Bootstrap constraints */
+    .col-md-5 { width: 100% !important; max-width: 100% !important; flex: 0 0 100% !important; }
+    .container { padding: 0 !important; width: 100% !important; max-width: 100% !important; background: transparent !important; }
+</style>
+
+<div class="prediction-card-container">
+    <div class="prediction-card">
+        <div class="table-header">
+            <span class="system-label">Network Intelligence Sync</span>
+            <h2 class="table-title">View Cyber Threat Hunting Type Prediction Details</h2>
+        </div>
+
+        <form role="form" method="POST">
+            {% csrf_token %}
+            <div class="table-viewport">
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>pid</th>
+                            <th>ptime</th>
+                            <th>src_ip_address</th>
+                            <th>dst_ip_address</th>
+                            <th>frame_protos</th>
+                            <th>src_port</th>
+                            <th>dst_port</th>
+                            <th>bytes_trans</th>
+                            <th>protocol</th>
+                            <th>Date1</th>
+                            <th style="background: #fff7ed; color: var(--accent-orange); text-align: center;">Prediction Result</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for object in list_objects %}
+                        <tr>
+                            <td style="color: var(--text-label)">{{ object.pid }}</td>
+                            <td>{{ object.ptime }}</td>
+                            <td class="ip-addr">{{ object.src_ip_address }}</td>
+                            <td class="ip-addr">{{ object.dst_ip_address }}</td>
+                            <td>{{ object.frame_protos }}</td>
+                            <td>{{ object.src_port }}</td>
+                            <td>{{ object.dst_port }}</td>
+                            <td>{{ object.bytes_trans }}</td>
+                            <td>{{ object.protocol }}</td>
+                            <td>{{ object.Date1 }}</td>
+                            <td style="text-align: center;">
+                                <span class="prediction-badge">{{ object.Prediction }}</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% if not list_objects %}
+                        <tr>
+                            <td colspan="11" style="text-align: center; padding: 100px; color: var(--text-label); font-weight: 600;">
+                                // WAITING_FOR_BLOCKCHAIN_NODE_DATA
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
