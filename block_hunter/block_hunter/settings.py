@@ -1,6 +1,7 @@
 
 
 import os
+from urllib.parse import unquote, urlparse
 
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -72,15 +73,58 @@ TEMPLATES = [
 WSGI_APPLICATION = 'block_hunter.wsgi.application'
 
 
+def _default_sqlite_database():
+    return {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
+    }
+
+
+def _database_from_url():
+    database_url = os.getenv('DATABASE_URL', '').strip()
+    if not database_url:
+        return _default_sqlite_database()
+
+    parsed = urlparse(database_url)
+    if parsed.scheme in ('postgres', 'postgresql'):
+        database_config = {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': unquote(parsed.path.lstrip('/')),
+            'USER': unquote(parsed.username or ''),
+            'PASSWORD': unquote(parsed.password or ''),
+            'HOST': parsed.hostname or '',
+            'PORT': str(parsed.port or ''),
+            'CONN_MAX_AGE': int(os.getenv('DJANGO_DB_CONN_MAX_AGE', '600')),
+        }
+        if os.getenv('VERCEL') == '1':
+            database_config['OPTIONS'] = {'sslmode': os.getenv('DJANGO_DB_SSLMODE', 'require')}
+        return database_config
+
+    if parsed.scheme == 'sqlite':
+        sqlite_path = unquote(parsed.path)
+        if os.name == 'nt' and sqlite_path.startswith('/'):
+            sqlite_path = sqlite_path.lstrip('/')
+        return {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': sqlite_path or os.path.join(BASE_DIR, 'db.sqlite3'),
+        }
+
+    return _default_sqlite_database()
+
+
 # Database
 # https://docs.djangoproject.com/en/3.0/ref/settings/#databases
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
-    }
+    'default': _database_from_url()
 }
+
+
+# Store lightweight session data inside the signed cookie itself.
+SESSION_ENGINE = os.getenv(
+    'DJANGO_SESSION_ENGINE',
+    'django.contrib.sessions.backends.signed_cookies',
+)
 
 
 

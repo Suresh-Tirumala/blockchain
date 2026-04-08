@@ -7,3 +7,4 @@ venv/
 env/
 .vercel/
 staticfiles/
+*.sqlite3-journal

@@ -1,6 +1,7 @@
 from django.db.models import Count
 from django.db.models import Q
 from django.conf import settings
+from django.db import DatabaseError
 from django.shortcuts import render, redirect, get_object_or_404
 import datetime
 import openpyxl
@@ -20,6 +21,11 @@ from Remote_User.models import ClientRegister_Model,detect_cyber_threat,detectio
 
 def _training_dataset_path():
     return os.path.join(settings.BASE_DIR, "IIoT_Network_Datasets.csv")
+
+
+def _read_only_sqlite_on_vercel():
+    engine = settings.DATABASES['default']['ENGINE']
+    return os.getenv('VERCEL') == '1' and engine.endswith('sqlite3')
 
 def login(request):
 
@@ -44,24 +50,68 @@ def Add_DataSet_Details(request):
 
 
 def Register1(request):
-
+    context = {}
     if request.method == "POST":
-        username = request.POST.get('username')
-        email = request.POST.get('email')
-        password = request.POST.get('password')
-        phoneno = request.POST.get('phoneno')
-        country = request.POST.get('country')
-        state = request.POST.get('state')
-        city = request.POST.get('city')
-        ClientRegister_Model.objects.create(username=username, email=email, password=password, phoneno=phoneno,
-                                            country=country, state=state, city=city)
+        username = request.POST.get('username', '').strip()
+        email = request.POST.get('email', '').strip()
+        password = request.POST.get('password', '')
+        phoneno = request.POST.get('phoneno', '').strip()
+        country = request.POST.get('country', '').strip()
+        state = request.POST.get('state', '').strip()
+        city = request.POST.get('city', '').strip()
 
-        return render(request, 'RUser/Register1.html')
+        context['form_data'] = {
+            'username': username,
+            'email': email,
+            'phoneno': phoneno,
+            'country': country,
+            'state': state,
+            'city': city,
+        }
+
+        if _read_only_sqlite_on_vercel():
+            context['error'] = (
+                "Registration is temporarily unavailable on this deployment because "
+                "SQLite is read-only on Vercel. Configure a PostgreSQL DATABASE_URL "
+                "in Vercel and redeploy."
+            )
+            return render(request, 'RUser/Register1.html', context)
+
+        try:
+            if ClientRegister_Model.objects.filter(username=username).exists():
+                context['error'] = "That username is already taken. Please choose another one."
+                return render(request, 'RUser/Register1.html', context)
+
+            if ClientRegister_Model.objects.filter(email=email).exists():
+                context['error'] = "That email is already registered. Please sign in instead."
+                return render(request, 'RUser/Register1.html', context)
+
+            ClientRegister_Model.objects.create(
+                username=username,
+                email=email,
+                password=password,
+                phoneno=phoneno,
+                country=country,
+                state=state,
+                city=city,
+            )
+        except DatabaseError:
+            context['error'] = (
+                "We couldn't create your account because the database is not available "
+                "for writes in this environment yet. Add a PostgreSQL DATABASE_URL in "
+                "Vercel and redeploy."
+            )
+            return render(request, 'RUser/Register1.html', context)
+
+        context = {'success': "Account created successfully. You can sign in now."}
+        return render(request, 'RUser/Register1.html', context)
     else:
-        return render(request,'RUser/Register1.html')
+        return render(request,'RUser/Register1.html', context)
 
 def ViewYourProfile(request):
-    userid = request.session['userid']
+    userid = request.session.get('userid')
+    if not userid:
+        return redirect('login')
     obj = ClientRegister_Model.objects.get(id= userid)
     return render(request,'RUser/ViewYourProfile.html',{'object':obj})
 
